@@ -41,7 +41,8 @@ export default function UsersTable({ users }: UsersTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {users.map((item) => (
+          {Array.isArray(users) &&
+            users.map((item) => (
             <TableRow key={item.id}>
               <TableCell>{item.name}</TableCell>
               <TableCell>{item.email}</TableCell>
@@ -57,7 +58,7 @@ export default function UsersTable({ users }: UsersTableProps) {
                   )}
                   {can(user, "users.update") && (
                     <Button size={"sm"}>
-                      <Link href={`/admin/users/edit/1`}>
+                      <Link href={`/admin/users/edit/${item.id}`}>
                         <Pen />
                       </Link>
                     </Button>

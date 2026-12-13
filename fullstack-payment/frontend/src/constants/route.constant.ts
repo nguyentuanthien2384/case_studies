@@ -40,6 +40,10 @@ export const ROUTES_PROTECTED = [
         permissions: 'users.update'
     },
     {
+        path: '/admin/users/permissions',
+        permissions: 'ADMIN'
+    },
+    {
         path: '/admin/users',
         permissions: 'users.read'
     },

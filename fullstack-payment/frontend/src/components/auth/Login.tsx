@@ -20,7 +20,7 @@ export default function Login() {
             router.push("/admin");
           }
         } else {
-          toast.error("Email hoặc mật không chính xác");
+          toast.error("Email hoặc mật khẩu không chính xác");
         }
       }}
     >

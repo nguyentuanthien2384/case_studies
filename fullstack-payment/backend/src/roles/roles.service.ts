@@ -54,7 +54,12 @@ export class RolesService {
     }
 
     async delete(id: number) {
-        const [, role] = await this.prismaService.$transaction([
+        const [, , role] = await this.prismaService.$transaction([
+            this.prismaService.userRole.deleteMany({
+                where: {
+                    roleId: id
+                }
+            }),
             this.prismaService.rolePermission.deleteMany({
                 where: {
                     roleId: id

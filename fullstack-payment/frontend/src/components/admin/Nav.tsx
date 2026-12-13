@@ -5,13 +5,15 @@ import { can } from "@/utils/permission";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { logout } from "@/actions/auth.action";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function Nav() {
   const { user } = useUser<User>();
+  const router = useRouter();
   const handleLogout = async () => {
     await logout();
-    redirect("/login");
+    router.push("/login");
+    router.refresh();
   };
   return (
     <nav className="bg-gray-200 p-3 w-62.5 h-screen overflow-auto">

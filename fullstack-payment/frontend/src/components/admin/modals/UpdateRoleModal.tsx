@@ -35,8 +35,9 @@ export default function UpdateRoleModal({ children, role }: AddRoleModalProps) {
             if (!response.success) {
               toast.error("Update role failed");
             } else {
-              toast.error("Update role success");
+              toast.success("Update role success");
               setOpen(false);
+              router.refresh();
               router.push("/admin/roles");
             }
           }}

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service.js';
 import { UserPlan, UserStatus, UserType } from '../prisma/generated/prisma/enums.js';
+import { hashPassword } from '../utils/hashing.js';
 
 @Injectable()
 export class UsersService {
@@ -9,9 +10,7 @@ export class UsersService {
   findAll({ type }: { type: UserType }) {
     return this.prismaService.user.findMany(
       {
-        where: {
-          ...(type ? { type } : {})
-        }
+        where: type ? { type } : {}
       }
     );
   }
@@ -72,16 +71,23 @@ export class UsersService {
   }
   create(data: { name: string, email: string, password: string, status: UserStatus, type: UserType }) {
     return this.prismaService.user.create({
-      data
+      data: {
+        ...data,
+        password: data.password ? hashPassword(data.password) : data.password,
+      }
     })
   }
 
-  update(data: { name: string, email: string, password: string, status: UserStatus, type: UserType }, id: number) {
+  update(data: { name: string, email: string, password?: string, status: UserStatus, type: UserType }, id: number) {
+    const { password, ...rest } = data;
     return this.prismaService.user.update({
       where: {
         id
       },
-      data
+      data: {
+        ...rest,
+        ...(password ? { password: hashPassword(password) } : {}),
+      }
     })
   }
 
@@ -94,10 +100,22 @@ export class UsersService {
     })
   }
 
-  delete(id: number) {
-    return this.prismaService.user.delete({
-      where: { id }
-    })
+  async delete(id: number) {
+    const [, , , user] = await this.prismaService.$transaction([
+      this.prismaService.userRole.deleteMany({
+        where: { userId: id }
+      }),
+      this.prismaService.userPermission.deleteMany({
+        where: { userId: id }
+      }),
+      this.prismaService.order.deleteMany({
+        where: { userId: id }
+      }),
+      this.prismaService.user.delete({
+        where: { id }
+      }),
+    ]);
+    return user;
   }
 
   async syncPermissions(permissions: string[] = [], userId: number) {
