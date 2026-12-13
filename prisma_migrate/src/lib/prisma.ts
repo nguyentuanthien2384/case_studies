@@ -1,4 +1,5 @@
 
+import "dotenv/config";
 import { PrismaClient } from "../database/generated/prisma/client.js";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
