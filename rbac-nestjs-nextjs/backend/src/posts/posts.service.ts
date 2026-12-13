@@ -16,8 +16,9 @@ export class PostsService {
             }
         });
         if (!post) {
-            throw new NotFoundException("Product not found");
+            throw new NotFoundException("Post not found");
         }
+        return post;
     }
 
     create(data: { title: string, content: string }) {

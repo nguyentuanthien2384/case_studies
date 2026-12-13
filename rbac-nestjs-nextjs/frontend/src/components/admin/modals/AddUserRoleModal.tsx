@@ -1,11 +1,9 @@
 "use client";
 import {
-  createRole,
   getUsersByRole,
   updateUserRole,
 } from "@/actions/role.action";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Combobox,
   ComboboxChip,
@@ -13,7 +11,6 @@ import {
   ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
-  ComboboxInput,
   ComboboxItem,
   ComboboxList,
   ComboboxValue,
@@ -31,11 +28,16 @@ import { useRouter } from "next/navigation";
 import { DialogClose } from "radix-ui/dialog";
 import React, { Fragment, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useUser } from "@/hooks/use-user";
 import { Role } from "@/types/role.type";
+
 type AddRoleModalProps = {
   children: Readonly<React.ReactNode>;
   role: Role;
+};
+
+type StaffOption = {
+  id: number;
+  email: string;
 };
 
 export default function AddUserRoleModal({
@@ -44,27 +46,34 @@ export default function AddUserRoleModal({
 }: AddRoleModalProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [value, setValue] = React.useState<{ id: number; email: string }[]>([]);
+  const [value, setValue] = React.useState<StaffOption[]>([]);
   const [users, setUsers] = useState<User[]>([]);
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const users = await getStaffList();
-      if (users) {
-        setUsers(users);
+      const staffUsers = await getStaffList();
+      if (staffUsers) {
+        setUsers(staffUsers);
       }
       const usersRoles = await getUsersByRole(role.id);
-      setValue(
-        usersRoles.map((val: { userId: number; user: User }) => ({
-          id: val.userId,
-          email: val.user.email,
-        })),
-      );
+      if (Array.isArray(usersRoles)) {
+        setValue(
+          usersRoles.map((val: { userId: number; user: User }) => ({
+            id: val.userId,
+            email: val.user.email,
+          })),
+        );
+      }
     };
     if (open) {
       fetchUsers();
     }
-  }, [open]);
+  }, [open, role.id]);
+
+  const staffOptions: StaffOption[] = users.map((u) => ({
+    id: u.id,
+    email: u.email,
+  }));
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -79,20 +88,23 @@ export default function AddUserRoleModal({
             if (!response.success) {
               toast.error("Update user role failed");
             } else {
-              toast.error("Update useer role success");
+              toast.success("Update user role success");
               setOpen(false);
+              router.refresh();
               router.push("/admin/roles");
             }
           }}
         >
           <div className="mb-3">
             <label>Users</label>
-            <Combobox
-              items={users}
+            <Combobox<StaffOption, true>
+              items={staffOptions}
               multiple
-              value={value.map((val) => val.email)}
+              value={value}
+              isItemEqualToValue={(item, selected) => item.id === selected.id}
+              itemToStringLabel={(item) => item.email}
               onValueChange={(val) => {
-                setValue(val as unknown as { id: number; email: string }[]);
+                setValue(val);
               }}
             >
               <ComboboxChips>
@@ -104,19 +116,13 @@ export default function AddUserRoleModal({
                     </Fragment>
                   ))}
                 </ComboboxValue>
-                <ComboboxChipsInput placeholder="Add framework" />
+                <ComboboxChipsInput placeholder="Select users..." />
               </ComboboxChips>
               <ComboboxContent style={{ pointerEvents: "auto" }}>
                 <ComboboxEmpty>No items found.</ComboboxEmpty>
                 <ComboboxList>
-                  {(item) => (
-                    <ComboboxItem
-                      key={item.id}
-                      value={{
-                        id: item.id,
-                        email: item.email,
-                      }}
-                    >
+                  {(item: StaffOption) => (
+                    <ComboboxItem key={item.id} value={item}>
                       {item.email}
                     </ComboboxItem>
                   )}

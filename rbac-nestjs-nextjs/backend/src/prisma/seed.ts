@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaService } from "../prisma.service.js"
 import { hashPassword } from "../utils/hashing.js";
 
@@ -26,14 +27,16 @@ const main = async () => {
                 type: 'CLIENT',
                 status: "ACTIVE"
             }
-        ]
+        ],
+        skipDuplicates: true,
     })
+    await prisma.$disconnect();
 }
 
 main().then(() => {
     console.log('success');
-    process.exit();
+    process.exit(0);
 }).catch(err => {
     console.log(`error`, err);
-    process.exit();
+    process.exit(1);
 })

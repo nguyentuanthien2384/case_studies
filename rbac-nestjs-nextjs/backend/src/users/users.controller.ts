@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Put, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, Put, Query } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { AuthGuard } from '../guards/auth/auth.guard.js';
 import { RoleGuard } from '../guards/role/role.guard.js';
