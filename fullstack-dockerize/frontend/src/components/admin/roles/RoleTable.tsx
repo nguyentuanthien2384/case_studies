@@ -37,7 +37,7 @@ export default function RoleTable({ roles }: RoleTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {roles.length ? (
+          {Array.isArray(roles) && roles.length ? (
             roles.map((role) => (
               <TableRow key={role.id}>
                 <TableCell>{role.name}</TableCell>
@@ -68,6 +68,7 @@ export default function RoleTable({ roles }: RoleTableProps) {
                         } else {
                           toast.error("Delete role failed");
                         }
+                        router.refresh();
                         router.push("/admin/roles");
                       }}
                     >

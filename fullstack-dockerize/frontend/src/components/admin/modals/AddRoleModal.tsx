@@ -33,8 +33,9 @@ export default function AddRoleModal({ children }: AddRoleModalProps) {
             if (!response.success) {
               toast.error("Create role failed");
             } else {
-              toast.error("Create role success");
+              toast.success("Create role success");
               setOpen(false);
+              router.refresh();
               router.push("/admin/roles");
             }
           }}

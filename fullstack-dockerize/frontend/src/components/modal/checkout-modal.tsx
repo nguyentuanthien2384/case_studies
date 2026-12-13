@@ -17,7 +17,6 @@ export default function CheckoutModal({
   onClose,
   order,
 }: CheckoutModalProps) {
-  console.log(order);
   return (
     <Dialog
       open={open}
@@ -32,9 +31,11 @@ export default function CheckoutModal({
           <DialogTitle>Order Payment</DialogTitle>
         </DialogHeader>
         <div>
-          <Image src={order.paymentUrl} width={400} height={300} alt="QR" />
+          {order?.paymentUrl && (
+            <Image src={order.paymentUrl} width={400} height={300} alt="QR" />
+          )}
           <p className="text-center">
-            Amout: {order?.total?.toLocaleString()}đ
+            Amount: {order?.total?.toLocaleString()}đ
           </p>
         </div>
       </DialogContent>

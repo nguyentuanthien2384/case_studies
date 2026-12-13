@@ -3,7 +3,6 @@ import { PrismaService } from '../prisma.service.js';
 import { OrderStatus, UserPlan } from '../prisma/generated/prisma/enums.js';
 import plans from "../data/plan.json" with {type: 'json'};
 import { User } from '../prisma/generated/prisma/client.js';
-import { UsersService } from '../users/users.service.js';
 const getPlan = (plan: string) => plans.find((val) => val.name === plan)
 @Injectable()
 export class OrdersService {
@@ -17,8 +16,8 @@ export class OrdersService {
         const order = await this.prismaService.order.create({
             data: {
                 userId,
-                plan: plan?.name as UserPlan,
-                total: plan?.price!
+                plan: plan.name as UserPlan,
+                total: plan.price
             }
         });
 

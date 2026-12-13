@@ -24,16 +24,17 @@ export default function OrderPage() {
   const router = useRouter();
   const handleCheckout = async () => {
     setCheckout(true);
-
-    const order = await createOrder(planName);
-    if (!order) {
-      toast.error("Create order failed");
-    } else {
-      setOrder(order);
-      setOpenModal(true);
+    try {
+      const order = await createOrder(planName);
+      if (!order) {
+        toast.error("Create order failed");
+      } else {
+        setOrder(order);
+        setOpenModal(true);
+      }
+    } finally {
+      setCheckout(false);
     }
-
-    setCheckout(true);
   };
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export default function OrderPage() {
       <h1 className="mb-3 text-3xl">Upgrade to plan: {planName}</h1>
       <p className="mb-3">Price: {plan?.price.toLocaleString()}đ</p>
       <p className="mb-3">{plan?.description}</p>
-      <Button onClick={handleCheckout}>
+      <Button onClick={handleCheckout} disabled={isCheckout}>
         {isCheckout ? "Loading..." : "Checkout"}
       </Button>
       <CheckoutModal

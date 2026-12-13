@@ -23,6 +23,7 @@ export default function UserPermission({
   userId,
 }: UserPermissionProps) {
   const router = useRouter();
+  const permissionList = Array.isArray(permissions) ? permissions : [];
   return (
     <form
       action={async (formData: FormData) => {
@@ -50,7 +51,7 @@ export default function UserPermission({
                 <div className="grid grid-cols-4">
                   {module.actions.map((action) => {
                     const key = `${module.name}.${action}`;
-                    const checked = permissions.find(
+                    const checked = permissionList.find(
                       (val) => val.value === key,
                     );
                     return (
