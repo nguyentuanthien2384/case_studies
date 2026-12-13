@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { vi } from 'vitest';
 import { PaymentController } from './payment.controller.js';
 import { PaymentService } from './payment.service.js';
 
@@ -8,7 +9,14 @@ describe('PaymentController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PaymentController],
-      providers: [PaymentService],
+      providers: [
+        {
+          provide: PaymentService,
+          useValue: {
+            webhookAuto: vi.fn(),
+          },
+        },
+      ],
     }).compile();
 
     controller = module.get<PaymentController>(PaymentController);
