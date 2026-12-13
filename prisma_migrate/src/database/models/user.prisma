@@ -1,0 +1,18 @@
+enum UserStatus {
+    INACTIVE
+    ACTIVE
+}
+
+model User {
+    id        Int        @id @default(autoincrement())
+    fullName  String     @db.VarChar(50)
+    email     String     @unique @db.VarChar(100)
+    password  String?    @db.VarChar(100)
+    status    UserStatus @default(INACTIVE)
+    address   String     @db.VarChar(150)
+    createdAt DateTime   @default(now())
+    updatedAt DateTime   @default(now()) @updatedAt
+    posts     Post[]
+
+    @@map("users")
+}

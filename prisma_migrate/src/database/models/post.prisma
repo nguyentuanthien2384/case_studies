@@ -1,0 +1,17 @@
+enum PostStatus {
+    DRAFT
+    PUBLISH
+}
+
+model Post {
+    id        Int        @id @default(autoincrement())
+    title     String     @db.VarChar(200)
+    content   String     @db.Text()
+    status    PostStatus @default(DRAFT)
+    userId    Int
+    user      User       @relation(fields: [userId], references: [id])
+    createdAt DateTime   @default(now())
+    updatedAt DateTime   @default(now()) @updatedAt
+
+    @@map("posts")
+}
