@@ -9,13 +9,20 @@ services:
     volumes:
       - db-data:/var/lib/mysql
       - ./init-sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
   backend:
     build: ./backend
     container_name: fullstack-dockerize_backend
     env_file:
       - ./backend/.env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
   frontend:
     build: ./frontend
     container_name: fullstack-dockerize_frontend
